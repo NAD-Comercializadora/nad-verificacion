@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "folio": "NAD-2026-1100",
+    "participante": "GASPAR COLORADO GONZALEZ",
+    "curso": "SEGURIDAD, SALUD EN EL TRABAJO Y PROTECCION AMBIENTAL",
+    "horas": 8,
+    "emision": "2026-11-01",
+    "vencimiento": "2028-11-01",
+    "revocado": false,
+    "imagen": ""
+  }
+]
