@@ -1,61 +1,262 @@
-Add-Type -AssemblyName System.Windows.Forms
-[System.Windows.Forms.Application]::EnableVisualStyles()
-function Aviso($text,$title='NAD - Exportador') { [void][System.Windows.Forms.MessageBox]::Show($text,$title) }
-$open = New-Object System.Windows.Forms.OpenFileDialog
-$open.Title = 'Selecciona tu Registro de Diplomas NAD en Excel'
-$open.Filter = 'Archivos Excel (*.xlsx)|*.xlsx'
-$open.InitialDirectory = [Environment]::GetFolderPath('MyDocuments')
-if ($open.ShowDialog() -ne 'OK') { exit 0 }
-$excel = $null; $book = $null; $d = $null; $c = $null
-try {
-  $excel = New-Object -ComObject Excel.Application
-  $excel.Visible = $false
-  $excel.DisplayAlerts = $false
-  $book = $excel.Workbooks.Open($open.FileName,0,$true)
-  $d = $book.Worksheets.Item('Diplomas')
-  $c = $book.Worksheets.Item('Catalogo_Cursos')
-  $catalog = @{}
-  $lastCourse = [Math]::Max(350, $c.Cells.Item($c.Rows.Count,1).End(-4162).Row)
-  for ($i=2; $i -le $lastCourse; $i++) {
-    $name = [string]$c.Cells.Item($i,1).Value2
-    if ($name -and -not $catalog.ContainsKey($name)) {
-      $catalog[$name] = @{ meses=$c.Cells.Item($i,2).Value2; horas=$c.Cells.Item($i,4).Value2 }
+[
+    {
+        "folio":  "NAD-2026-1100",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "ANALISIS DE SEGURIDAD EN EL TRABAJO, AST",
+        "horas":  8,
+        "emision":  "2026-11-01",
+        "vencimiento":  "2028-11-01",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1101",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "AUDITORIAS EFECTIVAS",
+        "horas":  8,
+        "emision":  "2026-11-02",
+        "vencimiento":  "2028-11-02",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1102",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "MANEJO A LA DEFENSIVA",
+        "horas":  8,
+        "emision":  "2026-11-03",
+        "vencimiento":  "2028-11-03",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1103",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "SEGURIDAD, SALUD EN EL TRABAJO Y PROTECCION AMBIENTAL",
+        "horas":  8,
+        "emision":  "2026-11-04",
+        "vencimiento":  "2028-11-04",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1104",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "CLASIFICACION Y USO DE EQUIPOS DE PROTECCION RESPIRATORIA",
+        "horas":  8,
+        "emision":  "2026-11-05",
+        "vencimiento":  "2028-11-05",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1105",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "REGLAMENTO DE SEGURIDAD E HIGIENE DE PETROLEOS MEXICANOS Y ORGANISMOS SUBSIDIARIOS (EN LOS APARTADOS QUE APLIQUE)",
+        "horas":  8,
+        "emision":  "2026-11-06",
+        "vencimiento":  "2028-11-06",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1106",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "IDENTIFICACION DE AREAS DE RIESGOS EN EL TRABAJO",
+        "horas":  8,
+        "emision":  "2026-11-07",
+        "vencimiento":  "2028-11-07",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1107",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "TEORIA DE LA COMBUSTION",
+        "horas":  8,
+        "emision":  "2026-11-08",
+        "vencimiento":  "2028-11-08",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1108",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "REGLAMENTO FEDERAL DE SEGURIDAD Y SALUD EN EL TRABAJO",
+        "horas":  12,
+        "emision":  "2026-11-09",
+        "vencimiento":  "2028-11-09",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1109",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "CONCEPTOS BASICOS SOBRE PROTECCION AMBIENTAL",
+        "horas":  8,
+        "emision":  "2026-11-10",
+        "vencimiento":  "2028-11-10",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1110",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "LEY GENERAL DEL EQUILIBRIO ECOLOGICO Y LA PROTECCION AL AMBIENTE Y SUS REGLAMENTOS",
+        "horas":  8,
+        "emision":  "2026-11-11",
+        "vencimiento":  "2028-11-11",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1111",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "SOBREVIVENCIA EN EL MAR",
+        "horas":  8,
+        "emision":  "2026-11-12",
+        "vencimiento":  "2028-11-12",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1112",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "GENERALIDADES DE LOS PRIMEROS AUXILIOS, HEMORRAGIAS, REANIMACION CARDIOPULMONAR (RCP)",
+        "horas":  8,
+        "emision":  "2026-11-13",
+        "vencimiento":  "2028-11-13",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1113",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "DISPOSITIVOS DE DETECCION Y PRIMEROS AUXILIOS",
+        "horas":  8,
+        "emision":  "2026-11-14",
+        "vencimiento":  "2028-11-14",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1114",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "CONCEPTOS BASICOS Y DEFINICIONES SOBRE PLANES DE RESPUESTA A EMERGENCIAS, QUE HACER DURANTE UNA EMERGENCIA",
+        "horas":  8,
+        "emision":  "2026-11-15",
+        "vencimiento":  "2028-11-15",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1115",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "HOJAS DE DATOS DE SEGURIDAD DE LAS SUSTANCIAS INVOLUCRADAS EN LOS TRABAJOS DEL CONTRATO",
+        "horas":  8,
+        "emision":  "2026-11-16",
+        "vencimiento":  "2028-11-16",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1116",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "USO DE EQUIPO DE DETECCION DE GASES: EXPLOSIMETRO, OXIGENO Y TOXICIDAD",
+        "horas":  8,
+        "emision":  "2026-11-17",
+        "vencimiento":  "2028-11-17",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1117",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "USO Y MANEJO DE EXTINTORES",
+        "horas":  8,
+        "emision":  "2026-11-18",
+        "vencimiento":  "2028-11-18",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1118",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "BASICO DE SEGURIDAD",
+        "horas":  8,
+        "emision":  "2026-11-19",
+        "vencimiento":  "2028-11-19",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1119",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "PROCEDIMIENTOS CRITICOS",
+        "horas":  8,
+        "emision":  "2026-11-20",
+        "vencimiento":  "2028-11-20",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1120",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "RIESGOS EN ESPACIOS CONFINADOS",
+        "horas":  8,
+        "emision":  "2026-11-21",
+        "vencimiento":  "2028-11-21",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1121",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "EQUIPO DE RESPIRACION AUTONOMA",
+        "horas":  8,
+        "emision":  "2026-11-22",
+        "vencimiento":  "2028-11-22",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1122",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "LEY GENERAL PARA LA PREVENCION Y GESTION INTEGRAL DE LOS RESIDUOS Y SU REGLAMENTO",
+        "horas":  8,
+        "emision":  "2026-11-23",
+        "vencimiento":  "2028-11-23",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1123",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "METODOLOGIA ANALISIS CAUSA RAIZ",
+        "horas":  8,
+        "emision":  "2026-11-24",
+        "vencimiento":  "2028-11-24",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1124",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "CLASIFICACION Y MANEJO DE RESIDUOS PELIGROSOS (NOM\u0027S)",
+        "horas":  8,
+        "emision":  "2026-11-25",
+        "vencimiento":  "2028-11-25",
+        "revocado":  false,
+        "imagen":  ""
+    },
+    {
+        "folio":  "NAD-2026-1125",
+        "participante":  "DULCE JANET VILLEGAS CETINA",
+        "curso":  "RIESGOS ATMOSFERICOS",
+        "horas":  8,
+        "emision":  "2026-11-26",
+        "vencimiento":  "2028-11-26",
+        "revocado":  false,
+        "imagen":  ""
     }
-  }
-  $records = New-Object System.Collections.Generic.List[object]
-  $seen = @{}
-  $last = [Math]::Max(501, $d.Cells.Item($d.Rows.Count,1).End(-4162).Row)
-  for ($i=2; $i -le $last; $i++) {
-    $folio = ([string]$d.Cells.Item($i,1).Value2).Trim()
-    if (-not $folio) { continue }
-    if ($seen.ContainsKey($folio)) { throw "Folio duplicado: $folio (fila $i)." }
-    $seen[$folio] = $true
-    $persona = ([string]$d.Cells.Item($i,2).Value2).Trim()
-    $curso = ([string]$d.Cells.Item($i,3).Value2).Trim()
-    $fecha = $d.Cells.Item($i,4).Value2
-    if (-not $persona -or -not $curso -or -not ($fecha -is [double] -or $fecha -is [int])) { throw "Faltan datos en la fila $i ($folio)." }
-    if (-not $catalog.ContainsKey($curso)) { throw "Curso no encontrado en catalogo, fila ${i}: $curso" }
-    $meses = $catalog[$curso].meses
-    $horas = $catalog[$curso].horas
-    if (-not $meses -or -not $horas) { throw "Falta vigencia u horas del curso en la fila $i ($folio)." }
-    $inicio = [DateTime]::FromOADate([double]$fecha)
-    $fin = $inicio.AddMonths([int]$meses)
-    $revocado = ([string]$d.Cells.Item($i,9).Value2).Trim() -eq 'Si' -or ([string]$d.Cells.Item($i,9).Value2).Trim() -eq 'Sí'
-    $imagen = [string]$d.Cells.Item($i,10).Value2
-    $records.Add([ordered]@{folio=$folio;participante=$persona;curso=$curso;horas=[double]$horas;emision=$inicio.ToString('yyyy-MM-dd');vencimiento=$fin.ToString('yyyy-MM-dd');revocado=$revocado;imagen=$imagen})
-  }
-  if ($records.Count -eq 0) { throw 'No se encontraron diplomas con folio.' }
-  $save = New-Object System.Windows.Forms.SaveFileDialog
-  $save.Title = 'Guardar registros.json para GitHub'
-  $save.Filter = 'Archivo JSON (*.json)|*.json'
-  $save.FileName = 'registros.json'
-  if ($save.ShowDialog() -ne 'OK') { exit 0 }
-  $json = ConvertTo-Json -InputObject @($records.ToArray()) -Depth 5
-  [System.IO.File]::WriteAllText($save.FileName,$json,(New-Object System.Text.UTF8Encoding($false)))
-  Aviso "Se exportaron $($records.Count) diplomas.`nArchivo: $($save.FileName)`n`nRevisa los datos antes de publicarlos en GitHub."
-} catch { Aviso $_.Exception.Message 'NAD - Error al exportar' } finally {
-  if ($book) { $book.Close($false) }
-  if ($excel) { $excel.Quit() }
-  foreach ($obj in @($d,$c,$book,$excel)) { if ($null -ne $obj) { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($obj) } }
-  [GC]::Collect(); [GC]::WaitForPendingFinalizers()
-}
+]
