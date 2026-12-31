@@ -1,22 +1,61 @@
-[
-    {
-        "folio":  "NAD-2026-1100",
-        "participante":  "GASPAR COLORADO GONZALEZ",
-        "curso":  "SEGURIDAD, SALUD EN EL TRABAJO Y PROTECCION AMBIENTAL",
-        "horas":  6,
-        "emision":  "2026-11-01",
-        "vencimiento":  "2028-11-01",
-        "revocado":  false,
-        "imagen":  ""
-    },
-    {
-        "folio":  "NAD-2026-1101",
-        "participante":  "GASPAR COLORADO GONZALEZ",
-        "curso":  "MANEJO A LA DEFENSIVA",
-        "horas":  6,
-        "emision":  "2026-11-02",
-        "vencimiento":  "2028-11-02",
-        "revocado":  false,
-        "imagen":  ""
+Add-Type -AssemblyName System.Windows.Forms
+[System.Windows.Forms.Application]::EnableVisualStyles()
+function Aviso($text,$title='NAD - Exportador') { [void][System.Windows.Forms.MessageBox]::Show($text,$title) }
+$open = New-Object System.Windows.Forms.OpenFileDialog
+$open.Title = 'Selecciona tu Registro de Diplomas NAD en Excel'
+$open.Filter = 'Archivos Excel (*.xlsx)|*.xlsx'
+$open.InitialDirectory = [Environment]::GetFolderPath('MyDocuments')
+if ($open.ShowDialog() -ne 'OK') { exit 0 }
+$excel = $null; $book = $null; $d = $null; $c = $null
+try {
+  $excel = New-Object -ComObject Excel.Application
+  $excel.Visible = $false
+  $excel.DisplayAlerts = $false
+  $book = $excel.Workbooks.Open($open.FileName,0,$true)
+  $d = $book.Worksheets.Item('Diplomas')
+  $c = $book.Worksheets.Item('Catalogo_Cursos')
+  $catalog = @{}
+  $lastCourse = [Math]::Max(350, $c.Cells.Item($c.Rows.Count,1).End(-4162).Row)
+  for ($i=2; $i -le $lastCourse; $i++) {
+    $name = [string]$c.Cells.Item($i,1).Value2
+    if ($name -and -not $catalog.ContainsKey($name)) {
+      $catalog[$name] = @{ meses=$c.Cells.Item($i,2).Value2; horas=$c.Cells.Item($i,4).Value2 }
     }
-]
+  }
+  $records = New-Object System.Collections.Generic.List[object]
+  $seen = @{}
+  $last = [Math]::Max(501, $d.Cells.Item($d.Rows.Count,1).End(-4162).Row)
+  for ($i=2; $i -le $last; $i++) {
+    $folio = ([string]$d.Cells.Item($i,1).Value2).Trim()
+    if (-not $folio) { continue }
+    if ($seen.ContainsKey($folio)) { throw "Folio duplicado: $folio (fila $i)." }
+    $seen[$folio] = $true
+    $persona = ([string]$d.Cells.Item($i,2).Value2).Trim()
+    $curso = ([string]$d.Cells.Item($i,3).Value2).Trim()
+    $fecha = $d.Cells.Item($i,4).Value2
+    if (-not $persona -or -not $curso -or -not ($fecha -is [double] -or $fecha -is [int])) { throw "Faltan datos en la fila $i ($folio)." }
+    if (-not $catalog.ContainsKey($curso)) { throw "Curso no encontrado en catalogo, fila ${i}: $curso" }
+    $meses = $catalog[$curso].meses
+    $horas = $catalog[$curso].horas
+    if (-not $meses -or -not $horas) { throw "Falta vigencia u horas del curso en la fila $i ($folio)." }
+    $inicio = [DateTime]::FromOADate([double]$fecha)
+    $fin = $inicio.AddMonths([int]$meses)
+    $revocado = ([string]$d.Cells.Item($i,9).Value2).Trim() -eq 'Si' -or ([string]$d.Cells.Item($i,9).Value2).Trim() -eq 'Sí'
+    $imagen = [string]$d.Cells.Item($i,10).Value2
+    $records.Add([ordered]@{folio=$folio;participante=$persona;curso=$curso;horas=[double]$horas;emision=$inicio.ToString('yyyy-MM-dd');vencimiento=$fin.ToString('yyyy-MM-dd');revocado=$revocado;imagen=$imagen})
+  }
+  if ($records.Count -eq 0) { throw 'No se encontraron diplomas con folio.' }
+  $save = New-Object System.Windows.Forms.SaveFileDialog
+  $save.Title = 'Guardar registros.json para GitHub'
+  $save.Filter = 'Archivo JSON (*.json)|*.json'
+  $save.FileName = 'registros.json'
+  if ($save.ShowDialog() -ne 'OK') { exit 0 }
+  $json = ConvertTo-Json -InputObject @($records.ToArray()) -Depth 5
+  [System.IO.File]::WriteAllText($save.FileName,$json,(New-Object System.Text.UTF8Encoding($false)))
+  Aviso "Se exportaron $($records.Count) diplomas.`nArchivo: $($save.FileName)`n`nRevisa los datos antes de publicarlos en GitHub."
+} catch { Aviso $_.Exception.Message 'NAD - Error al exportar' } finally {
+  if ($book) { $book.Close($false) }
+  if ($excel) { $excel.Quit() }
+  foreach ($obj in @($d,$c,$book,$excel)) { if ($null -ne $obj) { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($obj) } }
+  [GC]::Collect(); [GC]::WaitForPendingFinalizers()
+}
